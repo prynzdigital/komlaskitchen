@@ -2725,3 +2725,115 @@ html body .mc-add.mc-add-off:hover {
   box-shadow: none;
   transform: none;
 }
+
+/* ══ About — Chef Komla portrait ══ */
+.lx-chef {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 5 / 6;
+  justify-self: center;
+}
+/* Green arch behind the cut-out photo, with a gold outline */
+.lx-chef-disc {
+  position: absolute;
+  inset: 12% 4% 0 4%;
+  border-radius: 999px 999px 30px 30px;
+  background:
+    radial-gradient(70% 45% at 50% 18%, rgba(219, 178, 78, 0.38), transparent 70%),
+    url("/pictures/kente_band.webp") left bottom / auto 46px repeat-x,
+    linear-gradient(170deg, var(--forest-600), var(--forest-950) 80%);
+  box-shadow: 0 40px 70px -34px rgba(11, 40, 24, 0.85);
+}
+.lx-chef-disc::after {
+  content: "";
+  position: absolute;
+  inset: -12px 12px 14px -12px;
+  border: 2px solid rgba(201, 154, 50, 0.6);
+  border-radius: inherit;
+  pointer-events: none;
+}
+html body .lx-chef > img {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 24px 30px rgba(11, 40, 24, 0.45));
+}
+.lx-chef-plate {
+  position: absolute;
+  z-index: 3;
+  left: -2%;
+  bottom: 9%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid #fff;
+  box-shadow: 0 20px 36px -16px rgba(0, 0, 0, 0.55);
+}
+.lx-chef-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lx-chef-tag {
+  position: absolute;
+  z-index: 3;
+  right: -2%;
+  bottom: 6%;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #fff;
+  border-left: 4px solid var(--ghana-red);
+  box-shadow: 0 18px 36px -18px rgba(11, 40, 24, 0.6);
+}
+.lx-chef-tag b {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--charcoal);
+}
+.lx-chef-tag span {
+  display: block;
+  max-width: 210px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #6b6d64;
+}
+html body .lx-chef .lx-chef-quote {
+  z-index: 3;
+  left: -8%;
+  right: auto;
+  top: 16%;
+  bottom: auto;
+  width: 34%;
+  padding: 14px 16px;
+}
+html body .lx-chef .lx-chef-quote p {
+  font-size: 0.95rem;
+}
+@media (max-width: 575px) {
+  .lx-chef-tag {
+    right: 0;
+    padding: 10px 14px;
+  }
+  .lx-chef-tag b {
+    font-size: 1rem;
+  }
+  .lx-chef-tag span {
+    max-width: 150px;
+    font-size: 0.7rem;
+  }
+  html body .lx-chef .lx-chef-quote {
+    display: none;
+  }
+}

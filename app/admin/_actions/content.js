@@ -90,9 +90,18 @@ export const saveHomeAction = async (input) =>
 export const saveAboutAction = async (input) =>
   wrap(async () => {
     const user = await guard();
+    const ICONS = ["fas fa-fire-alt", "fas fa-video", "fas fa-star", "fas fa-award", "fas fa-heart", "fas fa-leaf", "fas fa-utensils", "fas fa-users"];
     await putDoc("content", "about", {
       quote: line(input.quote, 140),
-      story: lines(input.story, 6, 1200),
+      chefName: line(input.chefName, 60),
+      chefTitle: line(input.chefTitle, 120),
+      chefImage: image(input.chefImage),
+      story: lines(input.story, 8, 1500),
+      highlights: list(input.highlights, (h) => ({
+        icon: ICONS.includes(h.icon) ? h.icon : "fas fa-star",
+        title: line(h.title, 60),
+        text: line(h.text, 200),
+      }), 4).filter((h) => h.title),
       mission: line(input.mission, 500),
     });
     publish();

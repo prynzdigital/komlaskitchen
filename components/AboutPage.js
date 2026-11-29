@@ -60,19 +60,23 @@ const AboutPage = ({ google = null }) => {
         <section className="lx-sec">
           <div className="container">
             <div className="lx-story">
-              <div className="lx-story-art">
-                <div className="lx-story-frame" />
-                <div className="lx-story-main">
-                  <img src="/pictures/opt/jollof2.webp" alt="Party jollof with chicken" loading="lazy" />
+              <figure className="lx-chef">
+                <div className="lx-chef-disc" aria-hidden="true" />
+                <img src={about.chefImage} alt={`${about.chefName}, founder of ${settings.name}`} loading="lazy" />
+                <div className="lx-chef-plate" aria-hidden="true">
+                  <img src="/pictures/opt/jollof_main_dish.webp" alt="" loading="lazy" />
                 </div>
-                <div className="lx-story-side">
-                  <img src="/pictures/opt/okro_soup_sq.webp" alt="Okra soup" loading="lazy" />
-                </div>
-                <div className="lx-quote-card lx-glass">
-                  <p>&ldquo;{about.quote}&rdquo;</p>
-                  <span>— {settings.name}</span>
-                </div>
-              </div>
+                <figcaption className="lx-chef-tag">
+                  <b>{about.chefName}</b>
+                  <span>{about.chefTitle}</span>
+                </figcaption>
+                {about.quote && (
+                  <div className="lx-quote-card lx-glass lx-chef-quote">
+                    <p>&ldquo;{about.quote}&rdquo;</p>
+                    <span>— {about.chefName}</span>
+                  </div>
+                )}
+              </figure>
   
               <div>
                 <span className="lx-eyebrow">Our Story</span>
@@ -84,26 +88,21 @@ const AboutPage = ({ google = null }) => {
                     {para}
                   </p>
                 ))}
-                <div className="lx-points">
-                  <div className="lx-point lx-glass">
-                    <span className="lx-icon">
-                      <i className="fas fa-star" />
-                    </span>
-                    <div>
-                      <h4>Traditional Recipes</h4>
-                      <p>Every dish honours the authentic flavours and techniques of Ghanaian cooking.</p>
-                    </div>
+                {about.highlights?.length > 0 && (
+                  <div className="lx-points">
+                    {about.highlights.map((h) => (
+                      <div key={h.title} className="lx-point lx-glass">
+                        <span className="lx-icon">
+                          <i className={h.icon || "fas fa-star"} />
+                        </span>
+                        <div>
+                          <h4>{h.title}</h4>
+                          <p>{h.text}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="lx-point lx-glass">
-                    <span className="lx-icon">
-                      <i className="fas fa-award" />
-                    </span>
-                    <div>
-                      <h4>Community-Loved</h4>
-                      <p>Trusted by Chicago families for fresh, flavourful and consistently excellent meals.</p>
-                    </div>
-                  </div>
-                </div>
+                )}
                 <Link href="/food-menu" className="kw-btn kw-btn-fill">
                   <i className="fas fa-motorcycle" /> Order Now
                 </Link>
