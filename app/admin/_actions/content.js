@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { can, logActivity, requireActionUser } from "@/lib/auth";
-import { blobToken, deleteDoc, getDoc, listDocs, putDoc, storeReady } from "@/lib/store";
+import { blobAccess, blobAuth, blobReady, deleteDoc, getDoc, listDocs, putDoc, storeReady } from "@/lib/store";
 import { ensurePostsSeeded, loadContent, loadMenu } from "@/lib/adminData";
 import { bool, image, line, link, list, lines, num, slugify, str } from "@/lib/sanitize";
 
@@ -332,11 +332,17 @@ export const uploadImageAction = async (formData) =>
     const filename = `${base}-${Date.now().toString(36)}.${ext}`;
 
     let url;
-    const token = blobToken();
-    if (token) {
+    if (blobReady()) {
       const { put } = await import("@vercel/blob");
-      const blob = await put(`cms/${filename}`, file, { access: "public", contentType: file.type, token });
-      url = blob.url;
+      const access = blobAccess();
+      const blob = await put(`cms/${filename}`, file, {
+        access,
+        contentType: file.type,
+        cacheControlMaxAge: 31536000,
+        ...blobAuth(),
+      });
+      // Public stores give a browser-readable URL; private ones are served by /media/….
+      url = access === "public" ? blob.url : `/media/${blob.pathname}`;
     } else if (process.env.NODE_ENV !== "production") {
       const fs = await import("node:fs/promises");
       const path = await import("node:path");
