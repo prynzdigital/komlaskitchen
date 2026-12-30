@@ -1,6 +1,7 @@
 "use server";
 import { can, logActivity, requireActionUser } from "@/lib/auth";
-import { deleteDoc, getDoc, putDoc, storeReady } from "@/lib/store";
+import { deleteDoc, getDoc, listDocs, putDoc, storeReady } from "@/lib/store";
+import { parseBlockedWords, scoreMessage } from "@/lib/spamFilter";
 import { customerIdFor, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_STATES, recalcCustomer } from "@/lib/crm";
 import { line, lines, str } from "@/lib/sanitize";
 import { EMAIL_RE } from "@/lib/requestGuard";
@@ -102,8 +103,36 @@ export const setMessageStatusAction = async (id, status) =>
     if (!MESSAGE_STATUSES.includes(status)) return { error: "Unknown status." };
     const m = await getDoc("messages", id);
     if (!m) return { error: "That message no longer exists." };
-    await putDoc("messages", id, { ...m, status, handledBy: user.name });
+    // Remember a "Not spam" rescue so a later sweep never re-flags it.
+    const notSpam = status === "spam" ? false : m.status === "spam" ? true : m.notSpam;
+    await putDoc("messages", id, { ...m, status, notSpam, handledBy: user.name });
     return { ok: true };
+  });
+
+// Moves inbox messages that the spam filter flags into Spam (for messages received before the filter existed).
+export const sweepSpamAction = async () =>
+  run("crm", async (user) => {
+    const settings = await getDoc("content", "settings");
+    const words = parseBlockedWords(settings?.spamWords);
+    let moved = 0;
+    for (const m of await listDocs("messages")) {
+      if (m.status === "spam" || m.status === "replied" || m.notSpam) continue;
+      const check = scoreMessage(m, words);
+      if (!check.spam) continue;
+      await putDoc("messages", m.id, { ...m, status: "spam", spamReasons: check.reasons, spamScore: check.score });
+      moved++;
+    }
+    if (moved) await logActivity(user, `moved ${moved} message${moved === 1 ? "" : "s"} to spam`);
+    return { ok: true, moved };
+  });
+
+export const emptySpamAction = async () =>
+  run("crm", async (user) => {
+    if (!can(user, "content")) return { error: "Only managers and the owner can delete messages." };
+    const spam = (await listDocs("messages")).filter((m) => m.status === "spam");
+    for (const m of spam) await deleteDoc("messages", m.id);
+    if (spam.length) await logActivity(user, `deleted ${spam.length} spam message${spam.length === 1 ? "" : "s"}`);
+    return { ok: true, deleted: spam.length };
   });
 
 export const deleteMessageAction = async (id) =>

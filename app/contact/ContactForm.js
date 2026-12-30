@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
 import { telHref } from "@/lib/siteDefaults";
 
@@ -12,6 +12,14 @@ const ContactForm = () => {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  // Signed "form opened" token — lets the server tell real visitors from bots.
+  const token = useRef("");
+  const loadToken = () =>
+    fetch("/api/contact", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => { token.current = d.token || ""; })
+      .catch(() => {});
+  useEffect(() => { loadToken(); }, []);
 
   const validate = () => {
     const e = {};
@@ -37,15 +45,17 @@ const ContactForm = () => {
     setSending(true);
     setSendError("");
     try {
+      if (!token.current) await loadToken();
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, formToken: token.current }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "We couldn't send your message.");
       setSubmitted(true);
       setFormData({ name: "", email: "", phone: "", message: "", website: "" });
+      loadToken();
     } catch (err) {
       setSendError(err.message || "We couldn't send your message.");
     } finally {

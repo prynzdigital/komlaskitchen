@@ -17,7 +17,7 @@ export default function MessageActions({ id, status, email, name, canDelete }) {
       >
         <i className="fas fa-reply" /> Reply by email
       </a>
-      {status === "new" ? (
+      {status === "spam" ? null : status === "new" ? (
         <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={pending} onClick={() => set("read", "Marked as read")}>
           Mark read
         </button>
@@ -26,7 +26,16 @@ export default function MessageActions({ id, status, email, name, canDelete }) {
           Mark unread
         </button>
       )}
-      {status !== "archived" ? (
+      {status === "spam" ? (
+        <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={pending} onClick={() => set("new", "Moved to inbox")}>
+          <i className="fas fa-inbox" /> Not spam
+        </button>
+      ) : (
+        <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={pending} onClick={() => set("spam", "Moved to spam")}>
+          <i className="fas fa-ban" /> Spam
+        </button>
+      )}
+      {status === "spam" ? null : status !== "archived" ? (
         <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={pending} onClick={() => set("archived", "Archived")}>
           <i className="fas fa-archive" /> Archive
         </button>

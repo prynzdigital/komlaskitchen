@@ -1211,3 +1211,15 @@ html body .adm .adm-auth-foot {
     flex: 1;
   }
 }
+
+/* Messages → spam tools */
+.adm-spam-tools {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.adm-spam-tools p {
+  margin: 0;
+  max-width: 640px;
+}

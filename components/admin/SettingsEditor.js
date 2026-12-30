@@ -108,6 +108,17 @@ export default function SettingsEditor({ settings, isOwner, envNotify, emailRead
             <p className="adm-muted">Only the owner can change where alerts are sent.</p>
           )}
         </Card>
+
+        <Card title="Spam filter" sub="Sales, SEO and marketing pitches from the Contact page go to Messages → Spam, with no email">
+          <Area
+            label="Extra blocked words or phrases"
+            hint="Separate with commas. Any message containing one goes straight to Spam. The built-in filter already catches SEO, web design, marketing, ads, crypto and similar pitches."
+            value={d.spamWords || ""}
+            onChange={(v) => set("spamWords", v)}
+            rows={3}
+            placeholder="e.g. app development, restaurant software, ranking report"
+          />
+        </Card>
       </div>
 
       <SaveBar dirty={dirty} pending={pending} onSave={save} onReset={reset} />

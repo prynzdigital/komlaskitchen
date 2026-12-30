@@ -50,6 +50,7 @@ export const saveSettingsAction = async (input) =>
       closedMessage: line(input.closedMessage, 200),
       // Only the owner may change where order emails go.
       notifyEmails: can(user, "team") ? line(input.notifyEmails, 400) : prev.notifyEmails,
+      spamWords: str(input.spamWords, 2000),
     };
     await putDoc("content", "settings", data);
     publish();
