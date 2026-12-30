@@ -1,5 +1,4 @@
 import AboutPage from "@/components/AboutPage";
-import { getGoogleReviews } from "@/lib/googleReviews";
 
 export const revalidate = 86400;
 
@@ -10,6 +9,5 @@ export const metadata = {
 };
 
 export default async function About() {
-  const google = await getGoogleReviews();
-  return <AboutPage google={google} />;
+  return <AboutPage />;
 }

@@ -1,6 +1,5 @@
 "use client";
 import "@/app/home.css";
-import ReviewsSection from "@/components/ReviewsSection";
 import HeroSlider from "@/components/HeroSlider";
 import FoodKingLayout from "@/layouts/FoodKingLayout";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -185,7 +184,7 @@ const SideRow = ({ item }) => {
   );
 };
 
-const HomePage = ({ google = null }) => {
+const HomePage = () => {
   const { menu, home } = useSite();
   const { hero } = home;
   const isOn = (m) => m && !m.hidden && m.available !== false && !m.callOnly;
@@ -366,7 +365,6 @@ const HomePage = ({ google = null }) => {
         </section>
 
         {/* ══ Reviews (live from Google when configured) ══ */}
-        <ReviewsSection google={google} />
       </div>
       <InstallPrompt />
     </FoodKingLayout>

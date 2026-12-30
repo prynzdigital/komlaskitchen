@@ -1,6 +1,5 @@
 "use client";
 import PageBanner from "@/components/PageBanner";
-import ReviewsSection from "@/components/ReviewsSection";
 import FoodKingLayout from "@/layouts/FoodKingLayout";
 import Link from "next/link";
 import { useSite } from "@/components/SiteDataProvider";
@@ -40,7 +39,7 @@ const MOSAIC = [
   { src: "/pictures/opt/jollof_main_dish.webp", cap: "Jollof Rice", cls: "" },
 ];
 
-const AboutPage = ({ google = null }) => {
+const AboutPage = () => {
   const { about, settings } = useSite();
   return (
     <FoodKingLayout>
@@ -174,7 +173,6 @@ const AboutPage = ({ google = null }) => {
         </section>
   
         {/* ── Reviews (live from Google when configured) ── */}
-        <ReviewsSection google={google} />
 
         {/* ── Finale ── */}
         <section className="lx-finale">

@@ -27,8 +27,8 @@ export default function ReviewsEditor({ reviews, liveFeed }) {
       <div className="adm-notice">
         <i className="fas fa-shield-alt" />
         <span>
-          Only add real reviews, in the customer&apos;s own words, and only with their OK to show their name. When fewer than four are showing,
-          the website fills the row with your Google rating and a “write a review” card.
+          Only add real reviews, in the customer&apos;s own words, and only with their OK to show their name. The strip also shows your Google
+          rating and a “write a review” card.
           {liveFeed && " The live Google feed is on, so Google reviews come straight from Google — the ones below from other places are still shown."}
         </span>
       </div>
@@ -48,7 +48,7 @@ export default function ReviewsEditor({ reviews, liveFeed }) {
         </div>
       </Card>
 
-      <Card title="Reviews" sub="Shown in the reviews strip on every page and the “Loved across Chicago” carousel on Home and About">
+      <Card title="Reviews" sub="Shown in the scrolling “Loved across Chicago” strip above the footer on every page">
         <ListEditor
           items={d.reviews}
           onChange={(v) => set("reviews", v)}

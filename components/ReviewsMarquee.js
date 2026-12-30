@@ -87,7 +87,7 @@ export default function ReviewsMarquee() {
         <div>
           <span className="rm-eyebrow">Reviews</span>
           <h2>
-            What our <em>customers</em> say
+            Loved across <em>Chicago</em>
           </h2>
         </div>
         <div className="rm-links">
