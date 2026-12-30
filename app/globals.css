@@ -815,3 +815,34 @@ html body .kf h4 {
     transition: none;
   }
 }
+
+/* Scooter delivery icon (components/DeliveryIcon.js): sits on the text baseline like a font icon */
+.kk-delivery-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.14em;
+  overflow: visible;
+}
+/* badge-style wrappers (feature bar, weekly schedule): centre the drawing, no font-icon nudge */
+html body i.kk-di {
+  padding-top: 0;
+  font-style: normal;
+}
+html body i.kk-di .kk-delivery-icon {
+  width: 1.95em;
+  height: auto;
+  vertical-align: 0;
+}
+.kw-btn .kk-delivery-icon {
+  font-size: 1.05rem;
+  transition: transform 0.25s ease;
+}
+.kw-btn:hover .kk-delivery-icon {
+  transform: translateX(4px);
+}
+.lx-icon .kk-delivery-icon {
+  font-size: 1.25em;
+}
+html body .ws-delivery > i.kk-di .kk-delivery-icon {
+  width: 1.55em;
+}

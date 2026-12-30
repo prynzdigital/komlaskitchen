@@ -4,6 +4,7 @@ import FoodKingLayout from "@/layouts/FoodKingLayout";
 import { getSchedule, getSettings } from "@/lib/siteData";
 import { telHref } from "@/lib/siteDefaults";
 import ContactForm from "./ContactForm";
+import DeliveryIcon from "@/components/DeliveryIcon";
 
 export async function generateMetadata() {
   const settings = await getSettings();
@@ -102,7 +103,7 @@ const ContactPage = async () => {
 
                   <div className="cx-card lx-glass">
                     <span className="lx-icon">
-                      <i className="fas fa-car-side" />
+                      <DeliveryIcon />
                     </span>
                     <div>
                       <h3>Delivery Times</h3>

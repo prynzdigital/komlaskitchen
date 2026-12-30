@@ -9,6 +9,7 @@ import OfferBanner from "@/components/OfferBanner";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
+import DeliveryIcon from "@/components/DeliveryIcon";
 import { computeUnitPrice, describeCartItemSelections, formatCurrency, pickableProteins } from "@/lib/pricing";
 
 
@@ -225,12 +226,18 @@ const HomePage = () => {
               <div className="kw-features kk-fade" style={{ "--d": "0.8s" }}>
                 {[
                   { icon: "fas fa-seedling", t: "Authentic Recipes", d: "Traditional Ghanaian cooking" },
-                  { icon: "fas fa-car-side", t: "Daily Delivery", d: "Afternoon slots across Chicago" },
+                  { icon: "delivery", t: "Daily Delivery", d: "Afternoon slots across Chicago" },
                   { icon: "fas fa-shield-alt", t: "Easy Payment", d: "Simple, secure checkout" },
                   { icon: "fas fa-fire-alt", t: "Cooked Fresh", d: "Prepared daily, packed hot" },
                 ].map((f) => (
                   <div key={f.t} className="kw-feature">
-                    <i className={f.icon} />
+                    {f.icon === "delivery" ? (
+                      <i className="kk-di">
+                        <DeliveryIcon />
+                      </i>
+                    ) : (
+                      <i className={f.icon} />
+                    )}
                     <div>
                       <h3>{f.t}</h3>
                       <p>{f.d}</p>

@@ -2,6 +2,7 @@
 import PageBanner from "@/components/PageBanner";
 import FoodKingLayout from "@/layouts/FoodKingLayout";
 import Link from "next/link";
+import DeliveryIcon from "@/components/DeliveryIcon";
 import { useSite } from "@/components/SiteDataProvider";
 import { telHref } from "@/lib/siteDefaults";
 
@@ -103,7 +104,7 @@ const AboutPage = () => {
                   </div>
                 )}
                 <Link href="/food-menu" className="kw-btn kw-btn-fill">
-                  <i className="fas fa-car-side" /> Order Now
+                  <DeliveryIcon /> Order Now
                 </Link>
               </div>
             </div>
@@ -189,7 +190,7 @@ const AboutPage = () => {
             </p>
             <div className="lx-actions">
               <Link href="/food-menu" className="kw-btn kw-btn-fill">
-                <i className="fas fa-car-side" /> Order Now
+                <DeliveryIcon /> Order Now
               </Link>
               <a href={telHref(settings.phonePrimary)} className="kw-btn kw-btn-glass">
                 <i className="fas fa-phone" /> Call Us

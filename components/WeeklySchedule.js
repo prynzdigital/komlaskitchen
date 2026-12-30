@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
 import { telHref } from "@/lib/siteDefaults";
+import DeliveryIcon from "@/components/DeliveryIcon";
 
 const DAY_SHORT = { Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri", Saturday: "Sat", Sunday: "Sun" };
 
@@ -51,7 +52,9 @@ const WeeklySchedule = ({ className = "" }) => {
                 ))}
               </ul>
               <div className="ws-delivery">
-                <i className="fas fa-car-side" aria-hidden="true" />
+                <i className="kk-di" aria-hidden="true">
+                  <DeliveryIcon />
+                </i>
                 <div>
                   {block.delivery.map((d) => (
                     <p key={d.label}>
