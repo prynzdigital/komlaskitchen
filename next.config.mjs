@@ -5,12 +5,13 @@ const isDev = process.env.NODE_ENV !== "production";
 // The dev server additionally needs 'unsafe-eval' for fast refresh.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.googleusercontent.com https://*.public.blob.vercel-storage.com",
   "connect-src 'self'",
-  "frame-src https://www.google.com https://maps.google.com",
+  // Cloudflare Turnstile (contact form "verify you're human" check)
+  "frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

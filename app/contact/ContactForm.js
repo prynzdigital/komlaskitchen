@@ -4,7 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
 import { telHref } from "@/lib/siteDefaults";
 
-const ContactForm = () => {
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+let turnstileScript; // shared promise so the script loads once
+const loadTurnstile = () =>
+  (turnstileScript ||= new Promise((resolve, reject) => {
+    if (window.turnstile) return resolve(window.turnstile);
+    const s = document.createElement("script");
+    s.src = TURNSTILE_SRC;
+    s.async = true;
+    s.onload = () => resolve(window.turnstile);
+    s.onerror = () => { turnstileScript = null; reject(new Error("turnstile")); };
+    document.head.appendChild(s);
+  }));
+
+const ContactForm = ({ turnstileKey = "" }) => {
   const phone = useSite().settings.phonePrimary;
   const tel = telHref(phone);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "", website: "" });
@@ -20,6 +33,40 @@ const ContactForm = () => {
       .then((d) => { token.current = d.token || ""; })
       .catch(() => {});
   useEffect(() => { loadToken(); }, []);
+
+  // Cloudflare Turnstile: invisible for most visitors, shows a checkbox only when needed.
+  const cfBox = useRef(null);
+  const cfWidget = useRef(null);
+  const cfToken = useRef("");
+  const [cfFailed, setCfFailed] = useState(false);
+  useEffect(() => {
+    if (!turnstileKey) return;
+    let cancelled = false;
+    loadTurnstile()
+      .then((ts) => {
+        if (cancelled || !cfBox.current || cfWidget.current !== null) return;
+        cfWidget.current = ts.render(cfBox.current, {
+          sitekey: turnstileKey,
+          action: "contact",
+          appearance: "interaction-only",
+          theme: "light",
+          size: "flexible",
+          callback: (t) => { cfToken.current = t; setCfFailed(false); },
+          "expired-callback": () => { cfToken.current = ""; },
+          "error-callback": () => { cfToken.current = ""; setCfFailed(true); },
+        });
+      })
+      .catch(() => setCfFailed(true));
+    return () => {
+      cancelled = true;
+      if (cfWidget.current !== null) window.turnstile?.remove(cfWidget.current);
+      cfWidget.current = null;
+    };
+  }, [turnstileKey]);
+  const resetCf = () => {
+    cfToken.current = "";
+    if (cfWidget.current !== null) window.turnstile?.reset(cfWidget.current);
+  };
 
   const validate = () => {
     const e = {};
@@ -42,6 +89,10 @@ const ContactForm = () => {
     ev.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+    if (turnstileKey && !cfToken.current) {
+      setSendError(cfFailed ? "The security check couldn't load." : "One moment — we're checking you're not a robot. Press Send again in a second.");
+      return;
+    }
     setSending(true);
     setSendError("");
     try {
@@ -49,7 +100,7 @@ const ContactForm = () => {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, formToken: token.current }),
+        body: JSON.stringify({ ...formData, formToken: token.current, cfToken: cfToken.current }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "We couldn't send your message.");
@@ -58,6 +109,7 @@ const ContactForm = () => {
       loadToken();
     } catch (err) {
       setSendError(err.message || "We couldn't send your message.");
+      resetCf(); // Turnstile tokens are single-use
     } finally {
       setSending(false);
     }
@@ -110,6 +162,11 @@ const ContactForm = () => {
           <label htmlFor="website">Leave this field empty</label>
           <input type="text" name="website" id="website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={handleChange} />
         </div>
+        {turnstileKey && (
+          <div className="col-lg-12 lx-turnstile-col">
+            <div ref={cfBox} className="lx-turnstile" />
+          </div>
+        )}
         {sendError && (
           <div className="col-lg-12">
             <p role="alert" style={{ color: "var(--red-400)", fontSize: "0.88rem", margin: 0 }}>

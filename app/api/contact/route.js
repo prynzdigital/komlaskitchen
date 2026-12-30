@@ -3,7 +3,8 @@ import { recordMessage } from "@/lib/crm";
 import { getSettings } from "@/lib/siteData";
 import { formToken, formTokenAge } from "@/lib/auth";
 import { parseBlockedWords, scoreMessage, SPAM_THRESHOLD } from "@/lib/spamFilter";
-import { EMAIL_RE, cleanLine, cleanText, crossSite, escapeHtml, rateLimited, readJson, recipientList } from "@/lib/requestGuard";
+import { turnstileEnabled, verifyTurnstile } from "@/lib/turnstile";
+import { EMAIL_RE, clientIp, cleanLine, cleanText, crossSite, escapeHtml, rateLimited, readJson, recipientList } from "@/lib/requestGuard";
 
 const FROM_ADDRESS = "Komla's Kitchen <jacob@komlaskitchen.com>";
 
@@ -38,6 +39,14 @@ export async function POST(request) {
 
     if (!name || !email || !message) return fail("Please fill in your name, email and message.");
     if (!EMAIL_RE.test(email)) return fail("Please enter a valid email address.");
+
+    // Cloudflare "verify you're human" check (when the Turnstile keys are set in Vercel).
+    if (turnstileEnabled()) {
+      const human = await verifyTurnstile(body.cfToken, clientIp(request));
+      if (!human.ok && !human.unavailable) {
+        return fail("The security check didn't go through — please wait a moment and press Send again.");
+      }
+    }
 
     const settings = await getSettings();
 

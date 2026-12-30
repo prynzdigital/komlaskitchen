@@ -3339,3 +3339,17 @@ html body .lx-finale .lx-h2 em {
 html body .lx-light .lx-finale .lx-eyebrow {
   color: var(--gilt-300, #efd89a);
 }
+/* Cloudflare Turnstile — takes no room unless Cloudflare asks the visitor to tick the box */
+.lx-turnstile:empty {
+  display: none;
+}
+.lx-turnstile iframe {
+  max-width: 100%;
+}
+/* no gutter for the (usually invisible) check — its own box brings spacing when it shows */
+html body .row > .lx-turnstile-col {
+  margin-top: 0;
+}
+html body .lx-turnstile iframe {
+  margin-top: 14px;
+}

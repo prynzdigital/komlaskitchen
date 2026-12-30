@@ -4,6 +4,7 @@ import FoodKingLayout from "@/layouts/FoodKingLayout";
 import { getSchedule, getSettings } from "@/lib/siteData";
 import { telHref } from "@/lib/siteDefaults";
 import ContactForm from "./ContactForm";
+import { turnstileEnabled, turnstileSiteKey } from "@/lib/turnstile";
 import DeliveryIcon from "@/components/DeliveryIcon";
 
 export async function generateMetadata() {
@@ -132,7 +133,7 @@ const ContactPage = async () => {
                 <span className="lx-eyebrow">Write to Us</span>
                 <h3>Send us a message</h3>
                 <p>Questions, large orders or catering — tell us what you need.</p>
-                <ContactForm />
+                <ContactForm turnstileKey={turnstileEnabled() ? turnstileSiteKey() : ""} />
               </div>
             </div>
           </div>
