@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { computeUnitPrice, formatCurrency } from "@/lib/pricing";
+import { computeUnitPrice, formatCurrency, pickableProteins, portionLabel } from "@/lib/pricing";
 import { useSite } from "@/components/SiteDataProvider";
 import { telHref } from "@/lib/siteDefaults";
 
@@ -43,16 +43,36 @@ const MenuItemCard = ({ item }) => {
 
   const [selectedBase, setSelectedBase] = useState(item.baseOptions?.[0] ?? null);
   const [selectedSize, setSelectedSize] = useState(item.sizes?.[0]?.label ?? null);
-  const [selectedProtein, setSelectedProtein] = useState(
-    item.proteinAddOns?.[0]?.name ?? item.proteinOptions?.[0] ?? null
+  const [selectedProtein, setSelectedProtein] = useState(item.proteinOptions?.[0] ?? null);
+  // Party trays: each protein has its own portion size (null = none). The first protein
+  // starts at the tray's size and follows it until the customer picks a protein size.
+  const addOnProteins = useMemo(() => pickableProteins(item), [item]);
+  const [proteinSizes, setProteinSizes] = useState(() =>
+    Object.fromEntries(addOnProteins.map((a, i) => [a.name, i === 0 ? item.sizes?.[0]?.label ?? null : null]))
   );
+  const [proteinTouched, setProteinTouched] = useState(false);
+  const portions = item.proteinAddOns
+    ? addOnProteins.filter((a) => proteinSizes[a.name]).map((a) => ({ name: a.name, size: proteinSizes[a.name] }))
+    : undefined;
+  const chooseSize = (label) => {
+    setSelectedSize(label);
+    if (!proteinTouched) {
+      setProteinSizes((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [k, v ? label : null])));
+    }
+  };
+  const chooseProteinSize = (name, label) => {
+    setProteinTouched(true);
+    setProteinSizes((prev) => ({ ...prev, [name]: label }));
+  };
   const [includedProteins, setIncludedProteins] = useState(item.includedProteins ?? []);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
   const unitPrice = useMemo(
-    () => (isTiered ? computeUnitPrice(item, { size: selectedSize, protein: selectedProtein }) : computeUnitPrice(item)),
-    [item, isTiered, selectedSize, selectedProtein]
+    () =>
+      isTiered ? computeUnitPrice(item, { size: selectedSize, protein: selectedProtein, portions }) : computeUnitPrice(item),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [item, isTiered, selectedSize, selectedProtein, JSON.stringify(portions)]
   );
 
   const toggleIncludedProtein = (protein) => {
@@ -71,6 +91,7 @@ const MenuItemCard = ({ item }) => {
       selectedSize,
       selectedBase,
       selectedProtein,
+      selectedProteinPortions: portions,
       selectedProteins: item.includedProteins ? includedProteins : undefined,
     });
     setAdded(true);
@@ -118,7 +139,7 @@ const MenuItemCard = ({ item }) => {
         {hasSizeChoice && (
           <Group label="Choose size">
             {item.sizes.map((s) => (
-              <Chip key={s.label} on={selectedSize === s.label} onClick={() => setSelectedSize(s.label)}>
+              <Chip key={s.label} on={selectedSize === s.label} onClick={() => chooseSize(s.label)}>
                 {s.label} — {formatCurrency(s.price)}
               </Chip>
             ))}
@@ -131,18 +152,27 @@ const MenuItemCard = ({ item }) => {
           </div>
         )}
 
-        {item.proteinAddOns && (
-          <Group label="Choose protein">
-            {item.proteinAddOns.map((addOn) => {
-              const extra = addOn.prices[selectedSize] || 0;
-              return (
-                <Chip key={addOn.name} on={selectedProtein === addOn.name} onClick={() => setSelectedProtein(addOn.name)}>
-                  {addOn.name}
-                  {extra > 0 ? ` (+${formatCurrency(extra)})` : ""}
-                </Chip>
-              );
-            })}
-          </Group>
+        {item.proteinAddOns && addOnProteins.length > 0 && (
+          <div className="mc-proteins">
+            <div className="mc-label">Add protein · pick any size, mix and match</div>
+            {addOnProteins.map((addOn) => (
+              <div key={addOn.name} className="mc-protein-row">
+                <span className="mc-protein-name">{addOn.name}</span>
+                <div className="mc-chips">
+                  <Chip on={!proteinSizes[addOn.name]} onClick={() => chooseProteinSize(addOn.name, null)}>
+                    None
+                  </Chip>
+                  {item.sizes
+                    .filter((s) => (addOn.prices[s.label] || 0) > 0)
+                    .map((s) => (
+                      <Chip key={s.label} on={proteinSizes[addOn.name] === s.label} onClick={() => chooseProteinSize(addOn.name, s.label)}>
+                        {portionLabel(s.label)} +{formatCurrency(addOn.prices[s.label])}
+                      </Chip>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
         )}
 
         {item.proteinOptions && (

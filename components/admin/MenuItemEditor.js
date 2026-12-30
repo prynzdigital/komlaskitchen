@@ -147,7 +147,7 @@ export default function MenuItemEditor({ item, categories }) {
                   options={[
                     { value: "none", label: "No protein choice" },
                     { value: "choice", label: "Pick one (no extra charge)" },
-                    { value: "addons", label: "Add-on with extra price per size" },
+                    { value: "addons", label: "Protein add-ons — customer picks each protein and its size" },
                     { value: "included", label: "Included — customer can remove any" },
                   ]}
                 />
@@ -161,6 +161,11 @@ export default function MenuItemEditor({ item, categories }) {
                   (f.pricing !== "sizes" ? (
                     <p className="adm-muted">Add-on prices need sizes — switch the price to “Sizes”.</p>
                   ) : (
+                    <>
+                    <p className="adm-muted" style={{ marginBottom: 10 }}>
+                      Customers can add any of these proteins at any portion size, whatever tray size they choose. Leave a portion
+                      at 0 to not offer it.
+                    </p>
                     <ListEditor
                       items={f.proteinAddOns}
                       onChange={(v) => set("proteinAddOns", v)}
@@ -174,7 +179,7 @@ export default function MenuItemEditor({ item, categories }) {
                             {sizeLabels.map((label) => (
                               <Text
                                 key={label}
-                                label={`Extra for ${label} ($)`}
+                                label={`${label} portion ($)`}
                                 inputMode="decimal"
                                 value={p.prices?.[label] ?? ""}
                                 onChange={(v) => upd({ ...p, prices: { ...p.prices, [label]: v } })}
@@ -184,6 +189,7 @@ export default function MenuItemEditor({ item, categories }) {
                         </div>
                       )}
                     />
+                    </>
                   ))}
               </div>
             </Card>

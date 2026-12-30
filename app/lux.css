@@ -2851,3 +2851,29 @@ html body .lx-light .lx-menu-dl .kw-btn-glass {
   border-color: rgba(18, 63, 39, 0.35);
   background: transparent;
 }
+
+/* Party tray — each protein picked on its own, at any portion size */
+.mc-proteins {
+  margin-bottom: 14px;
+}
+.mc-protein-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+}
+.mc-protein-row + .mc-protein-row {
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
+.mc-protein-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--paper, #fff);
+}
+.lx-light .mc-protein-row + .mc-protein-row {
+  border-top-color: #e9dcbf;
+}
+.lx-light .mc-protein-name {
+  color: var(--forest-900);
+}

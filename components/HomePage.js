@@ -10,7 +10,7 @@ import OfferBanner from "@/components/OfferBanner";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
-import { computeUnitPrice, describeCartItemSelections, formatCurrency } from "@/lib/pricing";
+import { computeUnitPrice, describeCartItemSelections, formatCurrency, pickableProteins } from "@/lib/pricing";
 
 
 const CategoryStrip = () => {
@@ -57,16 +57,19 @@ const CategoryStrip = () => {
 // Same starting choices the menu card uses, so "+" adds exactly what the menu would.
 const defaultCartItem = (item) => {
   const selectedSize = item.sizes?.[0]?.label ?? null;
-  const selectedProtein = item.proteinAddOns?.[0]?.name ?? item.proteinOptions?.[0] ?? null;
+  const selectedProtein = item.proteinOptions?.[0] ?? null;
+  const firstProtein = pickableProteins(item)[0];
+  const portions = item.proteinAddOns ? (firstProtein && selectedSize ? [{ name: firstProtein.name, size: selectedSize }] : []) : undefined;
   return {
     menuItemId: item.id,
     name: item.name,
     image: item.image,
-    unitPrice: computeUnitPrice(item, { size: selectedSize, protein: selectedProtein }),
+    unitPrice: computeUnitPrice(item, { size: selectedSize, protein: selectedProtein, portions }),
     quantity: 1,
     selectedSize,
     selectedBase: item.baseOptions?.[0] ?? null,
     selectedProtein,
+    selectedProteinPortions: portions,
     selectedProteins: item.includedProteins ? [...item.includedProteins] : undefined,
   };
 };

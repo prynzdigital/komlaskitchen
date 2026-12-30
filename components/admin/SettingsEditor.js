@@ -71,6 +71,17 @@ export default function SettingsEditor({ settings, isOwner, envNotify, emailRead
             <div className="adm-hint">
               Share this link with new customers: <b>www.komlaskitchen.com/download-menu</b>
             </div>
+            <div className="adm-row" style={{ alignItems: "center", gap: 14 }}>
+              <img src="/downloads/komlas-kitchen-menu-qr.png" alt="QR code for the menu link" width={88} height={88} style={{ borderRadius: 8, border: "1px solid #e6dcc4" }} />
+              <div className="adm-stack" style={{ gap: 6 }}>
+                <a className="adm-btn adm-btn-ghost adm-btn-sm" href="/downloads/komlas-kitchen-menu-qr-card.pdf" download>
+                  <i className="fas fa-print" /> QR card for printing (PDF)
+                </a>
+                <a className="adm-btn adm-btn-ghost adm-btn-sm" href="/downloads/komlas-kitchen-menu-qr.png" download>
+                  <i className="fas fa-qrcode" /> QR code only (PNG)
+                </a>
+              </div>
+            </div>
           </div>
         </Card>
 
