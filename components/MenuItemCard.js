@@ -19,6 +19,25 @@ const Group = ({ label, children }) => (
   </div>
 );
 
+// One straight row of equal boxes — used for sizes and protein portions.
+const Segments = ({ label, count, children }) => (
+  <div className="mc-group">
+    {label && <div className="mc-label">{label}</div>}
+    <div className="mc-seg" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
+      {children}
+    </div>
+  </div>
+);
+
+// "$85.00" → "$85"; keeps cents when there are any.
+const money = (n) => (Number.isInteger(n) ? `$${n}` : formatCurrency(n));
+
+// "Small (Half Tray)" → ["Small", "Half Tray"]
+const splitLabel = (label) => {
+  const m = /^(.*?)\s*\((.*)\)\s*$/.exec(label);
+  return m ? [m[1], m[2]] : [label, null];
+};
+
 const Photo = ({ item, priceLabel }) => (
   <div className="mc-img">
     {item.image ? (
@@ -127,23 +146,28 @@ const MenuItemCard = ({ item }) => {
         <p className="mc-desc">{item.description}</p>
 
         {item.baseOptions && (
-          <Group label="Choose base">
+          <Segments label="Choose base" count={item.baseOptions.length}>
             {item.baseOptions.map((base) => (
               <Chip key={base} on={selectedBase === base} onClick={() => setSelectedBase(base)}>
-                {base}
+                <b>{base}</b>
               </Chip>
             ))}
-          </Group>
+          </Segments>
         )}
 
         {hasSizeChoice && (
-          <Group label="Choose size">
-            {item.sizes.map((s) => (
-              <Chip key={s.label} on={selectedSize === s.label} onClick={() => chooseSize(s.label)}>
-                {s.label} — {formatCurrency(s.price)}
-              </Chip>
-            ))}
-          </Group>
+          <Segments label="Choose size" count={item.sizes.length}>
+            {item.sizes.map((s) => {
+              const [name, detail] = splitLabel(s.label);
+              return (
+                <Chip key={s.label} on={selectedSize === s.label} onClick={() => chooseSize(s.label)}>
+                  <b>{name}</b>
+                  {detail && <small>{detail}</small>}
+                  <em>{money(s.price)}</em>
+                </Chip>
+              );
+            })}
+          </Segments>
         )}
 
         {isTiered && !hasSizeChoice && (
@@ -154,24 +178,27 @@ const MenuItemCard = ({ item }) => {
 
         {item.proteinAddOns && addOnProteins.length > 0 && (
           <div className="mc-proteins">
-            <div className="mc-label">Add protein · pick any size, mix and match</div>
-            {addOnProteins.map((addOn) => (
-              <div key={addOn.name} className="mc-protein-row">
-                <span className="mc-protein-name">{addOn.name}</span>
-                <div className="mc-chips">
-                  <Chip on={!proteinSizes[addOn.name]} onClick={() => chooseProteinSize(addOn.name, null)}>
-                    None
-                  </Chip>
-                  {item.sizes
-                    .filter((s) => (addOn.prices[s.label] || 0) > 0)
-                    .map((s) => (
+            <div className="mc-label">Add protein · mix &amp; match</div>
+            {addOnProteins.map((addOn) => {
+              const offered = item.sizes.filter((s) => (addOn.prices[s.label] || 0) > 0);
+              return (
+                <div key={addOn.name} className="mc-protein-row">
+                  <span className="mc-protein-name">{addOn.name}</span>
+                  <div className="mc-seg" style={{ gridTemplateColumns: `repeat(${offered.length + 1}, minmax(0, 1fr))` }}>
+                    <Chip on={!proteinSizes[addOn.name]} onClick={() => chooseProteinSize(addOn.name, null)}>
+                      <b>None</b>
+                      <em>—</em>
+                    </Chip>
+                    {offered.map((s) => (
                       <Chip key={s.label} on={proteinSizes[addOn.name] === s.label} onClick={() => chooseProteinSize(addOn.name, s.label)}>
-                        {portionLabel(s.label)} +{formatCurrency(addOn.prices[s.label])}
+                        <b>{portionLabel(s.label)}</b>
+                        <em>+{money(addOn.prices[s.label])}</em>
                       </Chip>
                     ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
