@@ -122,7 +122,7 @@ const DishCard = ({ dish, delay }) => {
   );
 };
 
-const SIDE_ICONS = { 104: "fas fa-mortar-pestle", 105: "fas fa-fish", 106: "fas fa-egg", 107: "fas fa-leaf" };
+const SIDE_ICONS = { 104: "fas fa-mortar-pestle", 105: "fas fa-fish", 106: "fas fa-egg", 107: "fas fa-leaf", 201: "fas fa-seedling", 203: "fas fa-leaf", 401: "fas fa-carrot", 403: "fas fa-fish" };
 const SIDE_THUMBS = { 13: "/pictures/opt/kelewele.webp" };
 
 const SideRow = ({ item }) => {
@@ -347,7 +347,7 @@ const HomePage = ({ google = null }) => {
                   <h2>
                     Perfect pairings for <span>every plate.</span>
                   </h2>
-                  <p>Golden kelewele, sweet plantain, banku made for soup and more — add a side to complete your meal.</p>
+                  <p>Sweet fried plantain, grilled tilapia, boiled eggs, avocado and more — add a side to complete your meal.</p>
                   <Link href="/food-menu" className="kw-offer-btn">
                     See the Full Menu <i className="fas fa-arrow-right" />
                   </Link>

@@ -2837,3 +2837,17 @@ html body .lx-chef .lx-chef-quote p {
     display: none;
   }
 }
+
+/* Menu page — download the printable menu flyer */
+html body .lx-menu-dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: -8px 0 34px;
+}
+html body .lx-light .lx-menu-dl .kw-btn-glass {
+  color: var(--forest-700, #123f27);
+  border-color: rgba(18, 63, 39, 0.35);
+  background: transparent;
+}

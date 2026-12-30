@@ -59,6 +59,21 @@ export default function SettingsEditor({ settings, isOwner, envNotify, emailRead
           </div>
         </Card>
 
+        <Card title="Downloadable menu" sub="The flyer customers get from the Download Menu buttons">
+          <div className="adm-stack" style={{ gap: 14 }}>
+            <ImageField
+              label="Menu flyer"
+              value={d.menuImage}
+              onChange={(v) => set("menuImage", v)}
+              large
+              hint="Upload a new JPG or PNG of the menu whenever prices change."
+            />
+            <div className="adm-hint">
+              Share this link with new customers: <b>www.komlaskitchen.com/download-menu</b>
+            </div>
+          </div>
+        </Card>
+
         <Card title="Order & message alerts" sub="Who gets an email for each new order and contact message">
           {isOwner ? (
             <div className="adm-stack" style={{ gap: 12 }}>

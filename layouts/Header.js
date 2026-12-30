@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { useSite } from "@/components/SiteDataProvider";
-import { telHref } from "@/lib/siteDefaults";
+import { MENU_DOWNLOAD_PATH, telHref } from "@/lib/siteDefaults";
 
 const navLinks = [
   { href: "/", label: "Home", icon: "fas fa-home" },
@@ -149,6 +149,9 @@ const Header = () => {
             <i className="fas fa-phone" /> Call
           </a>
         </div>
+        <a href={MENU_DOWNLOAD_PATH} download className="kh-drawer-download">
+          <i className="fas fa-file-download" aria-hidden="true" /> Download our menu
+        </a>
 
         <ul className="kh-drawer-info">
           <li>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import InstallAppButton from "@/components/InstallAppButton";
 import { useSite } from "@/components/SiteDataProvider";
-import { telHref } from "@/lib/siteDefaults";
+import { MENU_DOWNLOAD_PATH, telHref } from "@/lib/siteDefaults";
 
 const COLUMNS = [
   {
@@ -18,7 +18,8 @@ const COLUMNS = [
   {
     title: "Order",
     links: [
-      { href: "/food-menu", label: "Family Trays" },
+      { href: "/food-menu", label: "Party Trays" },
+      { href: MENU_DOWNLOAD_PATH, label: "Download Menu", file: true },
       { href: "/cart", label: "Your Cart" },
       { href: "/checkout", label: "Checkout" },
       { href: "/contact", label: "Catering" },
@@ -55,7 +56,13 @@ const Footer = () => {
               <ul>
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href}>{l.label}</Link>
+                    {l.file ? (
+                      <a href={l.href} download>
+                        {l.label} <i className="fas fa-download" aria-hidden="true" style={{ fontSize: "0.8em", marginLeft: 4 }} />
+                      </a>
+                    ) : (
+                      <Link href={l.href}>{l.label}</Link>
+                    )}
                   </li>
                 ))}
               </ul>

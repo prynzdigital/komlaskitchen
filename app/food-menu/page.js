@@ -7,7 +7,7 @@ import FoodKingLayout from "@/layouts/FoodKingLayout";
 import Link from "next/link";
 import { useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
-import { telHref } from "@/lib/siteDefaults";
+import { DEFAULT_MENU_IMAGE, MENU_DOWNLOAD_PATH, telHref } from "@/lib/siteDefaults";
 
 const MenuPage = () => {
   const { menu, settings, schedule } = useSite();
@@ -53,6 +53,17 @@ const MenuPage = () => {
                 </a>{" "}
                 and we&apos;ll take care of everything.
               </p>
+            </div>
+
+            <div className="lx-menu-dl">
+              <a href={MENU_DOWNLOAD_PATH} download className="kw-btn kw-btn-fill">
+                <i className="fas fa-file-download" /> Download Menu
+              </a>
+              {(settings.menuImage || DEFAULT_MENU_IMAGE) === DEFAULT_MENU_IMAGE && (
+                <a href={`${MENU_DOWNLOAD_PATH}?format=pdf`} download className="kw-btn kw-btn-glass">
+                  <i className="fas fa-print" /> PDF for printing
+                </a>
+              )}
             </div>
   
             <div className="lx-filter">

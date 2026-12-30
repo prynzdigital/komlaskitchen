@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { can, logActivity, requireActionUser } from "@/lib/auth";
 import { blobAccess, blobAuth, blobReady, deleteDoc, getDoc, listDocs, putDoc, storeReady } from "@/lib/store";
 import { ensurePostsSeeded, loadContent, loadMenu } from "@/lib/adminData";
+import { MENU_VERSION } from "@/lib/siteDefaults";
 import { bool, image, line, link, list, lines, num, slugify, str } from "@/lib/sanitize";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -44,6 +45,7 @@ export const saveSettingsAction = async (input) =>
       ticker: lines(input.ticker, 12, 120),
       zelleName: line(input.zelleName, 80),
       zelleQr: image(input.zelleQr) || prev.zelleQr,
+      menuImage: image(input.menuImage) || prev.menuImage,
       orderingOpen: bool(input.orderingOpen),
       closedMessage: line(input.closedMessage, 200),
       // Only the owner may change where order emails go.
@@ -201,7 +203,7 @@ export const saveMenuItemAction = async (raw) =>
     if (!item.name) return { error: "Give the dish a name." };
     if (!item.callOnly && !item.sizes && item.price === "$0.00") return { error: "Add a price (or mark the dish as “call to order”)." };
     const items = isNew ? [...menu.items, item] : menu.items.map((m) => (m.id === id ? item : m));
-    await putDoc("content", "menu", { categories: menu.categories, items });
+    await putDoc("content", "menu", { version: MENU_VERSION, categories: menu.categories, items });
     publish();
     await logActivity(user, `${isNew ? "added" : "updated"} menu item “${item.name}”`);
     return { ok: true, id };
@@ -220,7 +222,7 @@ export const toggleMenuItemAction = async (id, field) =>
       const current = field === "available" ? m.available !== false : Boolean(m[field]);
       return { ...m, [field]: !current };
     });
-    await putDoc("content", "menu", { categories: menu.categories, items });
+    await putDoc("content", "menu", { version: MENU_VERSION, categories: menu.categories, items });
     publish();
     const now = items.find((m) => m.id === Number(id));
     await logActivity(user, field === "available" ? `marked “${name}” ${now.available === false ? "sold out" : "available"}` : `changed “${name}” (${field})`);
@@ -234,7 +236,7 @@ export const deleteMenuItemAction = async (id) =>
     const item = menu.items.find((m) => m.id === Number(id));
     if (!item) return { error: "That dish no longer exists." };
     const home = await loadContent("home");
-    await putDoc("content", "menu", { categories: menu.categories, items: menu.items.filter((m) => m.id !== Number(id)) });
+    await putDoc("content", "menu", { version: MENU_VERSION, categories: menu.categories, items: menu.items.filter((m) => m.id !== Number(id)) });
     if (home.mostOrdered?.some((d) => Number(d.id) === Number(id))) {
       await putDoc("content", "home", { ...home, mostOrdered: home.mostOrdered.filter((d) => Number(d.id) !== Number(id)) });
     }
@@ -249,7 +251,7 @@ export const reorderMenuAction = async (ids) =>
     const menu = await loadMenu();
     const order = new Map((Array.isArray(ids) ? ids : []).map((id, i) => [Number(id), i]));
     const items = menu.items.map((m) => ({ ...m, sortOrder: order.has(m.id) ? order.get(m.id) : m.sortOrder ?? 999 }));
-    await putDoc("content", "menu", { categories: menu.categories, items });
+    await putDoc("content", "menu", { version: MENU_VERSION, categories: menu.categories, items });
     publish();
     return { ok: true };
   });
@@ -269,7 +271,7 @@ export const saveCategoriesAction = async (rawCategories) =>
     if (!categories.length) return { error: "Keep at least one category." };
     const orphan = menu.items.find((m) => !categories.some((c) => c.id === m.category));
     if (orphan) return { error: `“${orphan.name}” is still in a category you removed — move it first.` };
-    await putDoc("content", "menu", { categories, items: menu.items });
+    await putDoc("content", "menu", { version: MENU_VERSION, categories, items: menu.items });
     publish();
     await logActivity(user, "updated menu categories");
     return { ok: true };
