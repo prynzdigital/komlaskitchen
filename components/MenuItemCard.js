@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { computeUnitPrice, formatCurrency, pickableProteins, portionLabel } from "@/lib/pricing";
+import { EXTRA_CATEGORIES, computeUnitPrice, extraCartItem, formatCurrency, menuExtras, pickableProteins, portionLabel } from "@/lib/pricing";
 import { useSite } from "@/components/SiteDataProvider";
 import { telHref } from "@/lib/siteDefaults";
 
@@ -55,7 +55,19 @@ const Photo = ({ item, priceLabel }) => (
 
 const MenuItemCard = ({ item }) => {
   const { addItem } = useCart();
-  const tel = telHref(useSite().settings.phonePrimary);
+  const { settings, menu } = useSite();
+  const tel = telHref(settings.phonePrimary);
+  // Extras & drinks offered inside main dishes, so they go in the cart together.
+  const extras = useMemo(
+    () => (EXTRA_CATEGORIES.includes(item.category) ? [] : menuExtras(menu.items, item.id)),
+    [menu.items, item.id, item.category]
+  );
+  const [extraQty, setExtraQty] = useState({});
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const bumpExtra = (id, d) => setExtraQty((q) => ({ ...q, [id]: Math.max(0, Math.min(20, (q[id] || 0) + d)) }));
+  const chosenExtras = extras.filter((x) => extraQty[x.id] > 0);
+  const extrasTotal = chosenExtras.reduce((sum, x) => sum + computeUnitPrice(x) * extraQty[x.id], 0);
+  const extrasCount = chosenExtras.reduce((sum, x) => sum + extraQty[x.id], 0);
   const soldOut = item.available === false;
   const isTiered = Array.isArray(item.sizes) && item.sizes.length > 0;
   const hasSizeChoice = isTiered && item.sizes.length > 1;
@@ -113,6 +125,9 @@ const MenuItemCard = ({ item }) => {
       selectedProteinPortions: portions,
       selectedProteins: item.includedProteins ? includedProteins : undefined,
     });
+    chosenExtras.forEach((x) => addItem(extraCartItem(x, extraQty[x.id])));
+    setExtraQty({});
+    setExtrasOpen(false);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   };
@@ -225,6 +240,46 @@ const MenuItemCard = ({ item }) => {
           </Group>
         )}
 
+        {extras.length > 0 && !soldOut && (
+          <div className={`mc-extras${extrasOpen ? " open" : ""}`}>
+            <button type="button" className="mc-extras-toggle" aria-expanded={extrasOpen} onClick={() => setExtrasOpen((o) => !o)}>
+              <span>
+                <i className="fas fa-plus-circle" aria-hidden="true" /> Add extras &amp; drinks
+              </span>
+              <span className="mc-extras-sum">
+                {extrasCount > 0 ? `${extrasCount} added · +${formatCurrency(extrasTotal)}` : `${extras.length} options`}
+                <i className={`fas fa-chevron-${extrasOpen ? "up" : "down"}`} aria-hidden="true" />
+              </span>
+            </button>
+            {extrasOpen && (
+              <ul className="mc-extras-list">
+                {extras.map((x) => {
+                  const q = extraQty[x.id] || 0;
+                  return (
+                    <li key={x.id} className={q ? "on" : ""}>
+                      <span className="mc-extra-name">{x.name}</span>
+                      <span className="mc-extra-price">{formatCurrency(computeUnitPrice(x))}</span>
+                      <span className="mc-extra-qty">
+                        {q > 0 && (
+                          <>
+                            <button type="button" aria-label={`Remove one ${x.name}`} onClick={() => bumpExtra(x.id, -1)}>
+                              –
+                            </button>
+                            <b>{q}</b>
+                          </>
+                        )}
+                        <button type="button" aria-label={`Add ${x.name}`} onClick={() => bumpExtra(x.id, 1)}>
+                          +
+                        </button>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+
         <div className="mc-foot">
           <div className="mc-row">
             <div className="mc-qty">
@@ -236,7 +291,10 @@ const MenuItemCard = ({ item }) => {
                 +
               </button>
             </div>
-            <div className="mc-total">{formatCurrency(unitPrice * quantity)}</div>
+            <div className="mc-total">
+              {formatCurrency(unitPrice * quantity + extrasTotal)}
+              {extrasTotal > 0 && <small>incl. extras</small>}
+            </div>
           </div>
           <div className="mc-actions">
             <button

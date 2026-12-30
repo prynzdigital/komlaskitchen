@@ -2927,3 +2927,177 @@ html body .mc-protein-row .mc-protein-name {
   display: block;
   margin-bottom: 6px;
 }
+
+/* Menu card — extras & drinks added together with the dish */
+html body .mc-extras {
+  margin: 4px 0 14px;
+  border: 1px solid #e6d7b6;
+  border-radius: 14px;
+  background: #fffaf0;
+  overflow: hidden;
+}
+html body .mc-extras-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--forest-900);
+  text-align: left;
+}
+html body .mc-extras-toggle .fa-plus-circle {
+  color: var(--red-500);
+  margin-right: 4px;
+}
+html body .mc-extras-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gilt-600);
+  white-space: nowrap;
+}
+html body .mc-extras-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 12px 8px;
+  border-top: 1px dashed #e6d7b6;
+}
+html body .mc-extras-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.84rem;
+  color: var(--charcoal, #292b26);
+}
+html body .mc-extras-list li + li {
+  border-top: 1px solid #f1e7d1;
+}
+html body .mc-extras-list li.on .mc-extra-name {
+  font-weight: 700;
+  color: var(--forest-900);
+}
+html body .mc-extra-price {
+  font-weight: 700;
+  color: var(--red-500);
+  font-size: 0.8rem;
+}
+html body .mc-extra-qty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 74px;
+}
+html body .mc-extra-qty button {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #dcc9a2;
+  background: #fff;
+  color: var(--forest-900);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+html body .mc-extra-qty button:last-child {
+  background: var(--forest-900);
+  border-color: transparent;
+  color: var(--cream);
+}
+html body .mc-extra-qty b {
+  min-width: 14px;
+  text-align: center;
+}
+html body .mc-total small {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gilt-600);
+  text-align: right;
+  line-height: 1;
+}
+
+/* Cart — "Complete your meal" quick-add */
+html body .lx-cart-extras {
+  margin-top: 18px;
+  padding: 20px 22px;
+  border-radius: 20px;
+}
+html body .lx-cart-extras-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+html body .lx-cart-extras-head h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--forest-900);
+}
+html body .lx-cart-extras-head span {
+  font-size: 0.85rem;
+  color: var(--paper-dim);
+}
+html body .lx-cart-extras-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html body .lx-extra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2d3b1;
+  background: #fbf4e4;
+  color: var(--forest-900);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease-out;
+}
+html body .lx-extra-pill:hover {
+  border-color: var(--gilt-400);
+}
+html body .lx-extra-pill i {
+  color: var(--red-500);
+  font-size: 0.75rem;
+}
+html body .lx-extra-pill b {
+  color: var(--red-500);
+}
+html body .lx-extra-pill em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--forest-900);
+  color: var(--cream);
+}
+html body .lx-extra-pill.flash {
+  background: var(--forest-900);
+  color: var(--cream);
+  border-color: transparent;
+}
+html body .lx-extra-pill.flash i,
+html body .lx-extra-pill.flash b {
+  color: var(--cream);
+}
+html body .mc-extras-toggle > span:first-child {
+  white-space: nowrap;
+}

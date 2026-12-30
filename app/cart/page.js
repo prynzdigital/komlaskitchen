@@ -5,6 +5,7 @@ import PageBanner from "@/components/PageBanner";
 import FoodKingLayout from "@/layouts/FoodKingLayout";
 import { useCart } from "@/context/CartContext";
 import { formatCurrency, describeCartItemSelections } from "@/lib/pricing";
+import CartExtras from "@/components/CartExtras";
 
 const describeSelections = (item) => describeCartItemSelections(item);
 
@@ -152,6 +153,7 @@ const CartPage = () => {
                       </button>
                     </div>
                   ))}
+                  <CartExtras />
                 </div>
   
                 <div className="col-lg-4">
