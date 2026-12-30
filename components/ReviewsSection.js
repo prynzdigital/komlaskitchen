@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSite } from "@/components/SiteDataProvider";
+import { mergeReviews } from "@/lib/reviews";
 
 const AUTOPLAY_MS = 5000;
 
@@ -33,19 +34,11 @@ const Stars = ({ rating }) => (
 // Reviews come from the CMS (Admin → Reviews). When the live Google feed is configured
 // (`google`, fetched by the page on the server), its reviews replace the saved Google ones.
 const ReviewsSection = ({ google }) => {
-  const cms = useSite().reviews;
-  const data = google?.reviews?.length
-    ? {
-        ...cms,
-        ...google,
-        reviews: [
-          ...google.reviews.map((r) => ({ source: "google", ...r })),
-          ...cms.reviews.filter((r) => r.source && r.source !== "google"),
-        ],
-      }
-    : cms;
+  const site = useSite();
+  const cms = site.reviews;
+  const data = mergeReviews(cms, google ?? site.google);
   const GOOGLE_REVIEW_URL = cms.reviewUrl;
-  const reviews = data.reviews.filter((r) => !r.hidden && r.text);
+  const reviews = data.reviews;
   // With fewer than 4 real reviews, top the row up with honest cards (never invented reviews).
   const fillers = ["rating", "write"].slice(0, Math.max(0, MIN_CARDS - reviews.length));
   const showWriteCard = fillers.includes("write");

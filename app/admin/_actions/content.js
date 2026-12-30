@@ -138,6 +138,7 @@ export const saveReviewsAction = async (input) =>
       count: num(input.count, { min: 0, max: 100000, decimals: 0 }),
       mapsUrl: link(input.mapsUrl),
       reviewUrl: link(input.reviewUrl),
+      minRating: num(input.minRating, { min: 1, max: 5, decimals: 0 }) || 1,
       reviews: list(input.reviews, (r) => ({
         author: line(r.author, 80),
         rating: num(r.rating, { min: 1, max: 5, decimals: 0 }),

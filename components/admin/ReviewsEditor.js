@@ -39,10 +39,16 @@ export default function ReviewsEditor({ reviews, liveFeed }) {
           <Text label="Number of Google reviews" value={d.count} onChange={(v) => set("count", v)} inputMode="numeric" />
           <Text label="Link to your Google reviews" value={d.mapsUrl} onChange={(v) => set("mapsUrl", v)} wide />
           <Text label="“Write a review” link" value={d.reviewUrl} onChange={(v) => set("reviewUrl", v)} wide />
+          <Select
+            label="Show reviews with at least"
+            value={String(d.minRating ?? 4)}
+            onChange={(v) => set("minRating", v)}
+            options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: n === 1 ? "All reviews" : `${"★".repeat(n)} (${n} stars)` }))}
+          />
         </div>
       </Card>
 
-      <Card title="Reviews" sub="Shown in the “Loved across Chicago” carousel on the Home and About pages">
+      <Card title="Reviews" sub="Shown in the reviews strip on every page and the “Loved across Chicago” carousel on Home and About">
         <ListEditor
           items={d.reviews}
           onChange={(v) => set("reviews", v)}
