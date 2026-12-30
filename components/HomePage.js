@@ -225,7 +225,7 @@ const HomePage = () => {
               <div className="kw-features kk-fade" style={{ "--d": "0.8s" }}>
                 {[
                   { icon: "fas fa-seedling", t: "Authentic Recipes", d: "Traditional Ghanaian cooking" },
-                  { icon: "fas fa-shipping-fast", t: "Daily Delivery", d: "Afternoon slots across Chicago" },
+                  { icon: "fas fa-car-side", t: "Daily Delivery", d: "Afternoon slots across Chicago" },
                   { icon: "fas fa-shield-alt", t: "Easy Payment", d: "Simple, secure checkout" },
                   { icon: "fas fa-fire-alt", t: "Cooked Fresh", d: "Prepared daily, packed hot" },
                 ].map((f) => (

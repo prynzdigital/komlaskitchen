@@ -102,7 +102,7 @@ const ContactPage = async () => {
 
                   <div className="cx-card lx-glass">
                     <span className="lx-icon">
-                      <i className="fas fa-shipping-fast" />
+                      <i className="fas fa-car-side" />
                     </span>
                     <div>
                       <h3>Delivery Times</h3>

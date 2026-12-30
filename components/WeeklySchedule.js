@@ -51,7 +51,7 @@ const WeeklySchedule = ({ className = "" }) => {
                 ))}
               </ul>
               <div className="ws-delivery">
-                <i className="fas fa-shipping-fast" aria-hidden="true" />
+                <i className="fas fa-car-side" aria-hidden="true" />
                 <div>
                   {block.delivery.map((d) => (
                     <p key={d.label}>

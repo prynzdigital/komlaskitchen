@@ -103,7 +103,7 @@ const AboutPage = () => {
                   </div>
                 )}
                 <Link href="/food-menu" className="kw-btn kw-btn-fill">
-                  <i className="fas fa-motorcycle" /> Order Now
+                  <i className="fas fa-car-side" /> Order Now
                 </Link>
               </div>
             </div>
@@ -189,7 +189,7 @@ const AboutPage = () => {
             </p>
             <div className="lx-actions">
               <Link href="/food-menu" className="kw-btn kw-btn-fill">
-                <i className="fas fa-motorcycle" /> Order Now
+                <i className="fas fa-car-side" /> Order Now
               </Link>
               <a href={telHref(settings.phonePrimary)} className="kw-btn kw-btn-glass">
                 <i className="fas fa-phone" /> Call Us
